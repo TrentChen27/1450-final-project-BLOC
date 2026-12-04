@@ -62,7 +62,7 @@ func run() -> void:
 		board.focus_tower(active)
 		checkpoint = true
 		_refresh()
-		var ready = await ui.ask("P%d / %s%s\nPass the controls to this player. Debug controls are available here." % [active + 1, phase, " / EXTRA TURN" if extra_turn else ""], [{"id": "begin", "label": "Begin turn"}])
+		var ready = await ui.ask("P%d / %s%s\nBegin your turn." % [active + 1, phase, " / EXTRA TURN" if extra_turn else ""], [{"id": "begin", "label": "Begin turn"}])
 		checkpoint = false
 		_refresh()
 		if over:
@@ -120,7 +120,7 @@ func production_turn() -> void:
 	for id in players[active].hand:
 		if cards[id].timing == "ON_TURN" and can_play(id, active):
 			choices.append(card_option(id))
-	var chosen = await ui.ask("P%d may play ONE on-turn card." % (active + 1), choices)
+	var chosen = await ui.ask("P%d — Use a card? (one on-turn card)" % (active + 1), choices)
 	if over or chosen == null:
 		return
 	if chosen != 0:

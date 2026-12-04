@@ -10,6 +10,7 @@ func run_checks() -> void:
 	var board = load("res://scenes/board/Board.tscn").instantiate()
 	root.add_child(board)
 	board.setup(3)
+	board.view_rect = Rect2(24, 176, 1232, 396)
 	await physics_frame
 	var other = board.create_bloc({"id": 99, "value": 1, "shape": "other tower", "cells": [Vector3i.ZERO], "card": 0})
 	other.owner_id = 0
@@ -21,7 +22,7 @@ func run_checks() -> void:
 	var other_label = board.get_node("Towers/Player1/PlayerLabel")
 	check(not other_label.is_visible_in_tree(), "Other players' mats and labels are hidden during placement")
 	var projected: Vector2 = board.camera.unproject_position(board.focus)
-	check(absf(projected.x - (1280.0 - 370.0) / 2.0) < 2.0, "Tower centered in usable area beside sidebar")
+	check(projected.distance_to(board.view_rect.get_center()) < 2.0, "Tower centered in play area")
 	var original_yaw: float = board.yaw
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
@@ -31,7 +32,11 @@ func run_checks() -> void:
 	motion.relative = Vector2(60, 20)
 	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
 	board._unhandled_input(motion)
-	check(board.yaw != original_yaw, "Left drag orbits camera")
+	check(board.yaw != original_yaw, "Placement view allows orbit")
+	board.set_camera_mode("free")
+	board._unhandled_input(press)
+	board._unhandled_input(motion)
+	check(board.yaw != original_yaw, "Left drag orbits Free look")
 	var after_drag: float = board.yaw
 	if board.has_method("_input"):
 		press.pressed = false
@@ -45,6 +50,7 @@ func run_checks() -> void:
 	motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
 	board._unhandled_input(motion)
 	check(board.yaw == after_drag, "Right button no longer starts orbit")
+	board.set_camera_mode("drop")
 	var key := InputEventKey.new()
 	key.pressed = true
 	for orientation in range(4):
@@ -72,12 +78,12 @@ func run_checks() -> void:
 	board.grid.y = 25
 	board._update_preview()
 	var tip: Vector2 = board.camera.unproject_position(board.preview.position)
-	check(tip.y > 100.0 and tip.y < 750.0 and tip.x < 910.0, "Raised preview remains visible with target tower")
+	check(board.view_rect.has_point(tip), "Raised preview remains visible with target tower")
 	board.grid = Vector3i(1, 1, 1)
 	board._update_preview()
 	board.confirm_placement()
 	while board.settling:
 		await physics_frame
 	check(other.visible and other_label.is_visible_in_tree(), "Other towers return after placement settles")
-	print("%s camera: destination focus, isolated tower, camera-relative WASD, sidebar framing, left drag, release, tall preview" % ("PASS" if failures == 0 else "FAIL"))
+	print("%s camera: destination focus, isolated tower, camera-relative WASD, stage framing, left drag, release, tall preview" % ("PASS" if failures == 0 else "FAIL"))
 	quit(0 if failures == 0 else 1)

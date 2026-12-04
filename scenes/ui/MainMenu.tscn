@@ -1,62 +1,71 @@
 [gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://scenes/ui/ChoiceButton.tscn" id="1_vjtqc"]
-
-[node name="MainMenu" type="PanelContainer" unique_id=1114708061]
+[node name="MainMenu" type="PanelContainer"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_right = 200.0
+offset_top = -250.0
+offset_bottom = 250.0
+[node name="Content" type="VBoxContainer" parent="."]
+alignment = 1
+theme_override_constants/separation = 14
+[node name="PromptLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
-offset_left = 24.0
-offset_top = 140.0
-offset_right = 824.0
-offset_bottom = 140.0
-
-[node name="Padding" type="MarginContainer" parent="." unique_id=2011051320]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 18
-
-[node name="Content" type="VBoxContainer" parent="Padding" unique_id=259524062]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="PromptLabel" type="Label" parent="Padding/Content" unique_id=472416172]
+text = "BLOC"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 88
+[node name="Home" type="VBoxContainer" parent="Content"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Choose players. All hands are visible for playtesting.
-Build on your 4 × 4 mat; four fallen pieces in one action means defeat."
-autowrap_mode = 3
-
-[node name="ChoicesScroll" type="ScrollContainer" parent="Padding/Content" unique_id=1792453042]
-custom_minimum_size = Vector2(750, 290)
-layout_mode = 2
-
-[node name="Options" type="VBoxContainer" parent="Padding/Content/ChoicesScroll" unique_id=2136297842]
+theme_override_constants/separation = 10
+[node name="Start" type="Button" parent="Content/Home"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Players2" type="Button" parent="Padding/Content/ChoicesScroll/Options" unique_id=281765262 instance=ExtResource("1_vjtqc")]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-text = "Start 2-player game"
-alignment = 0
-autowrap_mode = 3
+text = "Start"
+custom_minimum_size = Vector2(0, 46)
+theme_override_font_sizes/font_size = 23
+focus_mode = 0
+[node name="HowToPlay" type="Button" parent="Content/Home"]
+unique_name_in_owner = true
+text = "How to play"
+custom_minimum_size = Vector2(0, 46)
+theme_override_font_sizes/font_size = 23
+focus_mode = 0
+[node name="Legislation" type="Button" parent="Content/Home"]
+unique_name_in_owner = true
+text = "Legislation cards"
+custom_minimum_size = Vector2(0, 46)
+theme_override_font_sizes/font_size = 23
+focus_mode = 0
+[node name="Settings" type="Button" parent="Content/Home"]
+unique_name_in_owner = true
+text = "Options"
+custom_minimum_size = Vector2(0, 46)
+theme_override_font_sizes/font_size = 23
+focus_mode = 0
+[node name="Exit" type="Button" parent="Content/Home"]
+unique_name_in_owner = true
+text = "Exit"
+custom_minimum_size = Vector2(0, 46)
+theme_override_font_sizes/font_size = 23
+focus_mode = 0
+[node name="Options" type="VBoxContainer" parent="Content"]
+unique_name_in_owner = true
+visible = false
+[node name="Players2" type="Button" parent="Content/Options"]
+text = "2 players"
+custom_minimum_size = Vector2(0, 46)
 metadata/player_count = 2
-
-[node name="Players3" type="Button" parent="Padding/Content/ChoicesScroll/Options" unique_id=1460818912 instance=ExtResource("1_vjtqc")]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-text = "Start 3-player game"
-alignment = 0
-autowrap_mode = 3
+[node name="Players3" type="Button" parent="Content/Options"]
+text = "3 players"
+custom_minimum_size = Vector2(0, 46)
 metadata/player_count = 3
-
-[node name="Players4" type="Button" parent="Padding/Content/ChoicesScroll/Options" unique_id=1181111705 instance=ExtResource("1_vjtqc")]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-text = "Start 4-player game"
-alignment = 0
-autowrap_mode = 3
+[node name="Players4" type="Button" parent="Content/Options"]
+text = "4 players"
+custom_minimum_size = Vector2(0, 46)
 metadata/player_count = 4
+[node name="Back" type="Button" parent="Content"]
+unique_name_in_owner = true
+visible = false
+text = "Back"
+focus_mode = 0

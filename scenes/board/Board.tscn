@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/board.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/board/Tower.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/blocs/EditorBlocPreviews.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/board/LandingPreview.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/board/MenuTower.tscn" id="5"]
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
 background_color = Color(0.09, 0.137, 0.192, 1)
@@ -35,6 +37,10 @@ material_override = SubResource("Player2Material")
 text = "PLAYER 2"
 modulate = Color(0.937, 0.741, 0.384, 1)
 [node name="EditorBlocPreviews" parent="." instance=ExtResource("3")]
+
+[node name="LandingPreview" parent="." instance=ExtResource("4")]
+
+[node name="MenuTower" parent="." instance=ExtResource("5")]
 
 [editable path="Towers/Player1"]
 [editable path="Towers/Player2"]

@@ -10,7 +10,12 @@ Open **Main.tscn**. Its root is **BLOC**, with **Board**, **HUD** and **GameMana
 | Camera, lighting, background, tower positions | `board/Board.tscn` |
 | Shared foundation, grid, player label style | `board/Tower.tscn` |
 | Menu text and player-count buttons | `ui/MainMenu.tscn` |
-| Sidebar, scores, hand area, log, debug controls | `ui/HUD.tscn` |
+| Top bar, scores, bottom hands, log, tools | `ui/HUD.tscn` |
+| Help and legislation library layout | `ui/MenuPage.tscn` |
+| Rotation input options | `ui/OptionsMenu.tscn` |
+| Decorative menu tower | `board/MenuTower.tscn` |
+| Clickable rotation arrows | `ui/RotationControls.tscn` |
+| Landing ghost and drop guide | `board/LandingPreview.tscn` |
 | Decision prompt layout | `ui/ActionPrompt.tscn` |
 | Game-over screen and restart button | `ui/Results.tscn` |
 | Discard window | `ui/DiscardDialog.tscn` |

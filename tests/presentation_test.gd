@@ -46,6 +46,15 @@ func run_checks() -> void:
 	await process_frame
 	var hands = scene.hud.hands.get_children()
 	check(hands.size() == 2 and hands[0].scene_file_path.ends_with("PlayerHand.tscn"), "Player hands use the saved row template")
+	scene.game.players[0].hand = [5, 8, 11]
+	scene.hud.refresh()
+	for i in range(4): await process_frame
+	var scroll = scene.hud.get_node("Root/CardsDock/Content/Scroll")
+	var last_card = scene.hud.hands.get_child(0).get_node("%Cards").get_child(2)
+	scroll.ensure_control_visible(last_card)
+	await process_frame
+	check(scroll.get_global_rect().encloses(last_card.get_global_rect()), "Third held card is reachable by scrolling")
+	check(scene.hud.get_node("%CardsDock").get_global_rect().end.y <= root.get_visible_rect().end.y, "Full hand does not expand dock off screen")
 	var discard = scene.hud.get_node("Root/DiscardDialog")
 	scene.hud._show_discard()
 	check(discard.visible and discard.get_node("%EmptyMessage").visible, "Saved discard dialog opens with empty state")

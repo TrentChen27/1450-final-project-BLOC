@@ -1,0 +1,27 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/rotation_arrow.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rotation_controls.gd" id="2"]
+[node name="RotationControls" type="Control"]
+mouse_filter = 2
+script = ExtResource("2")
+[node name="YZ" type="Button" parent="."]
+unique_name_in_owner = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("1")
+tooltip_text = "YZ plane · Rotate around X"
+[node name="XZ" type="Button" parent="."]
+unique_name_in_owner = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("1")
+tooltip_text = "XZ plane · Rotate around Y"
+[node name="XY" type="Button" parent="."]
+unique_name_in_owner = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("1")
+tooltip_text = "XY plane · Rotate around Z"

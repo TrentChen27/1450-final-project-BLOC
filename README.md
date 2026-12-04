@@ -24,16 +24,22 @@ At the start of a turn, click **Begin turn**. Resolve any legislation prompts, p
 | Z / X | Rotate around the first horizontal axis |
 | C / V | Rotate around the other horizontal axis |
 | Space | Release a valid placement |
-| Left mouse drag | Orbit the camera |
+| Left mouse drag | Orbit during placement or tower inspection |
 | Mouse wheel over the board | Zoom |
 
-**Green** preview means valid; **red** means outside the footprint, overlapping something, or not high enough for Collapse. The instruction at upper left explains why. The camera automatically centers the destination tower beside the sidebar when placement starts, including transfers and harmful cards placed on opponents. It frames the tower and raised preview together; left-drag orbits and the wheel adjusts zoom. During placement and settling, other towers are hidden so only the destination tower and UI remain visible. Their physics and late-fall checks keep running; they reappear after settling. WASD follows the camera: W moves away, S toward, A left, and D right. Directions snap to the nearest perpendicular grid axes as you orbit, preserving exact one-cell movement. Rotate or translate until the entire piece fits inside the mat. There is no gameplay height limit. Blocs display their **ID and signed point value**; IDs match selection prompts when transferring or relocating pieces.
+The title menu has **Start**, **How to play**, **Legislation cards**, **Options**, and **Exit**. Start opens player selection. A decorative tower rotates behind the menu and never enters gameplay.
+
+**Green** means a valid placement; **red** means outside the footprint, overlapping, or too low for Collapse. **Place bloc** centers the destination tower and allows drag-to-orbit and wheel zoom. Click one of the three circular arrows attached to the bloc: YZ (left) rotates around X, XY (above) around Z, and XZ (front/below) around Y. Each click rotates 90° in the animated direction. The arrows have fixed 3D anchors around the placement point: rotating the bloc or camera never moves those anchors. Camera orbit only changes their perspective; moving the placement translates them. There is no axis selector. In **Options → Rotate blocs with**, select **Clickable arrows** or **Keyboard**. Keyboard mode hides the arrows and enables Q/E, Z/X and C/V. The choice lasts for the running application, including returning to the menu.
+
+The mint ghost estimates **first contact**, not tipping, sliding or final balance. Click **Drop** or press **Space** to release. WASD follows the current camera and R/F changes height.
+
+**View towers** lets you select P1–P4 for inspection; placement is locked there. **Place bloc** returns to the destination without changing the held position or rotation. Turn decisions sit at the bottom-left; the optional card-use decision appears in the card area at bottom-right. Hover a card action for its full effect.
 
 Physics runs after each release or removal. Input is locked until the affected tower is stable. The Board scene in `scenes/board/Board.tscn` exposes the stability duration (0.75 seconds), velocity thresholds, and ten-second failsafe in the Inspector.
 
 ## Playtesting particular cards
 
-Open **Playtest / debug controls** in the right sidebar. Scroll the sidebar to reach all controls. Mutations are enabled at the **Begin turn checkpoint**, where they cannot interrupt an in-progress effect.
+Open **Tools** in the top bar. Scroll the tools panel to reach all controls. Mutations are enabled at the **Begin turn checkpoint**, where they cannot interrupt an in-progress effect.
 
 - **Force next card:** choose a card, then click this button. The next Production legislation draw uses that card. Click Begin turn to draw it. A reaction enters the hand and waits for its legal trigger.
 - **Give card to player:** select a card and player. An immediate card resolves right away; other cards enter the selected hand, enforcing overflow immediately.
@@ -50,7 +56,7 @@ Example: start three players, give L12 to P2 and force L07 as the next draw. Beg
 
 Physical cards cannot be duplicated by debug card-giving/forcing while already in a tower. Remove the physical object or restart first. Debug actions intentionally allow nonstandard scenarios; use Restart for a clean finite-supply game.
 
-The discard dialog shows full card names and effects. Hover a card in the all-hands sidebar to read its effect. Legal playable cards appear as buttons in the decision prompt; sidebar cards are informational.
+The discard dialog shows full card names and effects. Hover a card in the bottom hand area to read its effect. Legal playable cards appear as buttons in the decision prompt; hand cards are informational.
 
 ## Rule interpretations
 

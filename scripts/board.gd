@@ -13,7 +13,18 @@ const TowerScene = preload("res://scenes/board/Tower.tscn")
 @export var linear_threshold := 0.08
 @export var angular_threshold := 0.08
 @export var settle_failsafe := 10.0
-@export var sidebar_width := 370.0
+@export var drop_yaw := 0.75
+@export var drop_pitch := 0.92
+@export var framing_padding := 1.18
+var view_rect := Rect2()
+var camera_mode := "drop"
+var rotation_input_mode := "click"
+var ui_blocked := false
+var menu_active := true
+var inspected_owner := 0
+var drop_owner := 0
+var landing_available := false
+var landing_distance := 0.0
 var origins: Array[Vector3] = []
 var tower_visuals: Array = []
 var blocs: Array = []
@@ -45,9 +56,15 @@ func _ready() -> void:
 	if examples != null:
 		examples.free()
 	camera = $Camera3D
+	yaw = drop_yaw
+	pitch = drop_pitch
 	_update_camera()
 
 func setup(count: int) -> void:
+	menu_active = false
+	$MenuTower.hide()
+	for tower in $Towers.get_children():
+		tower.get_node("PlayerLabel").show()
 	var towers := $Towers
 	while towers.get_child_count() > count:
 		towers.get_child(towers.get_child_count() - 1).free()
@@ -80,10 +97,86 @@ func setup(count: int) -> void:
 func focus_tower(owner: int) -> void:
 	if origins.is_empty():
 		return
-	focus = origins[owner] + Vector3(2, maxf(1.0, height(owner) * 0.5), 2)
-	zoom_factor = 1.0
+	drop_owner = owner
+	inspected_owner = owner
+	set_camera_mode("drop")
+
+func set_camera_mode(mode: String) -> void:
+	if mode not in ["drop", "free"]:
+		return
+	camera_mode = mode
 	rotating = false
+	zoom_factor = 1.0
+	if mode == "drop":
+		yaw = drop_yaw
+		pitch = drop_pitch
+		inspected_owner = preview_owner if preview != null else drop_owner
+		_set_tower_visibility(inspected_owner if preview != null or settling else -1)
+	else:
+		_set_tower_visibility(-1)
+	_refresh_focus()
 	_update_camera()
+	_update_landing()
+
+func inspect_tower(owner: int) -> void:
+	if camera_mode != "free" or owner < 0 or owner >= origins.size():
+		return
+	inspected_owner = owner
+	rotating = false
+	zoom_factor = 1.0
+	_refresh_focus()
+	_update_camera()
+
+func _refresh_focus() -> void:
+	if origins.is_empty():
+		return
+	var owner := inspected_owner
+	var top := maxf(origins[owner].y, height(owner))
+	if camera_mode == "drop" and preview != null:
+		top = maxf(top, preview.max_height())
+	focus = Vector3(origins[owner].x + 2, (origins[owner].y + top) * 0.5 + 0.35, origins[owner].z + 2)
+
+func can_manipulate() -> bool:
+	return preview != null and not settling and not ended and camera_mode == "drop" and not ui_blocked
+
+func rotate_preview(axis: String, direction: int) -> void:
+	if not can_manipulate() or direction not in [-1, 1]:
+		return
+	var vector: Vector3
+	match axis:
+		"turn": vector = Vector3.UP
+		"forward": vector = Vector3.RIGHT
+		"side": vector = Vector3.BACK
+		_: return
+	rotation_basis = Basis(vector, direction * PI / 2) * rotation_basis
+	_update_preview()
+
+func reset_rotation() -> void:
+	if can_manipulate():
+		rotation_basis = Basis.IDENTITY
+		_update_preview()
+
+func _update_landing() -> void:
+	landing_available = false
+	$LandingPreview.hide()
+	if not can_manipulate() or not valid_preview:
+		return
+	var travel := maxf(1.0, preview.max_height() - origins[preview_owner].y + 2.0)
+	var fraction := 1.0
+	for collider in preview.collision_nodes:
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = collider.shape
+		query.transform = collider.global_transform
+		query.motion = Vector3.DOWN * travel
+		query.exclude = [preview.get_rid()]
+		query.collision_mask = 1
+		query.margin = 0.001
+		var hit = get_world_3d().direct_space_state.cast_motion(query)
+		fraction = minf(fraction, hit[0])
+	if fraction < 1.0:
+		landing_available = true
+		landing_distance = travel * fraction
+		$LandingPreview.show_landing(preview, landing_distance)
 
 func _set_tower_visibility(owner: int) -> void:
 	# Rendering only: hidden towers still simulate and report late falls.
@@ -106,14 +199,35 @@ func _camera_grid_step(forward: bool) -> Vector3i:
 func _update_camera() -> void:
 	if camera == null:
 		return
-	distance = maxf(9.0, focus.y * 2.4 + 6.0) * zoom_factor
-	camera.position = focus + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
+	var viewport_size := get_viewport().get_visible_rect().size
+	var stage := view_rect if view_rect.has_area() else Rect2(Vector2.ZERO, viewport_size)
+	var direction := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	camera.position = focus + direction * 10.0
 	camera.look_at(focus)
-	# Keep the orbit target centered in the board area, left of the HUD.
-	# Move the camera parallel to its image plane without changing its angle.
-	var viewport_height := maxf(1.0, get_viewport().get_visible_rect().size.y)
-	var shift := distance * tan(deg_to_rad(camera.fov) * 0.5) * sidebar_width / viewport_height
-	camera.position += camera.basis.x * shift
+	var half_tan := tan(deg_to_rad(camera.fov) * 0.5)
+	var vertical_limit := half_tan * stage.size.y / maxf(viewport_size.y, 1.0) / framing_padding
+	var horizontal_limit := half_tan * stage.size.x / maxf(viewport_size.y, 1.0) / framing_padding
+	var points: Array[Vector3] = []
+	if not origins.is_empty():
+		var origin := origins[inspected_owner]
+		for x in [0.0, 4.0]:
+			for z in [0.0, 4.0]:
+				points.append(origin + Vector3(x, 0, z))
+		for body in owned(inspected_owner):
+			points.append_array(body.corners())
+		if camera_mode == "drop" and preview != null:
+			points.append_array(preview.corners())
+	distance = 8.0
+	for point in points:
+		var relative := camera.basis.inverse() * (point - focus)
+		distance = maxf(distance, absf(relative.y) / maxf(vertical_limit, 0.01) + relative.z)
+		distance = maxf(distance, absf(relative.x) / maxf(horizontal_limit, 0.01) + relative.z)
+	distance *= zoom_factor
+	camera.position = focus + direction * distance
+	var center := stage.get_center()
+	var image_height := distance * half_tan * 2.0
+	camera.position += camera.basis.x * (viewport_size.x * 0.5 - center.x) * image_height / maxf(viewport_size.y, 1.0)
+	camera.position += camera.basis.y * (center.y - viewport_size.y * 0.5) * image_height / maxf(viewport_size.y, 1.0)
 
 func owned(owner: int) -> Array:
 	return blocs.filter(func(b): return b.owner_id == owner and b.placed and not b.fallen)
@@ -164,12 +278,14 @@ func place(item, owner: int, controller: int, minimum_height := -INF) -> bool:
 	focus_tower(owner)
 	_set_tower_visibility(owner)
 	_update_preview()
-	instruction.emit("P%d places %s (%+d) on P%d's tower.\nWASD camera-relative · R/F height · Q/E, Z/X, C/V rotate · Space release · Left-drag orbit" % [controller + 1, preview.data.shape, preview.data.value, owner + 1])
+	instruction.emit("P%d places %s (%+d) on P%d’s tower" % [controller + 1, preview.data.shape, preview.data.value, owner + 1])
 	await placement_confirmed
 	if ended:
 		return false
 	var released = preview
 	preview = null
+	landing_available = false
+	$LandingPreview.hide()
 	if not begin_action(owner):
 		return false
 	released.set_tint(player_colors[owner])
@@ -184,7 +300,7 @@ func place(item, owner: int, controller: int, minimum_height := -INF) -> bool:
 	return not ended
 
 func confirm_placement() -> void:
-	if preview != null and not settling and not ended:
+	if can_manipulate():
 		_update_preview()
 		if valid_preview:
 			placement_confirmed.emit()
@@ -196,11 +312,12 @@ func _update_preview() -> void:
 	preview.position = origins[preview_owner] + Vector3(grid) + Vector3.ONE * 0.5 + rotation_basis * preview.center
 	valid_preview = placement_valid(preview, preview_owner, preview_minimum)
 	preview.set_tint(Color("56e6b2") if valid_preview else Color("ef6565"))
-	focus = origins[preview_owner] + Vector3(2, maxf(1.0, maxf(height(preview_owner), preview.max_height()) * 0.5), 2)
+	_refresh_focus()
 	_update_camera()
+	_update_landing()
 
 func placement_valid(bloc, owner: int, minimum_height := -INF) -> bool:
-	preview_reason = "Ready — Space to release"
+	preview_reason = "Ready to drop"
 	for point in bloc.corners():
 		var relative: Vector3 = point - origins[owner]
 		if relative.x < -0.001 or relative.x > 4.001 or relative.z < -0.001 or relative.z > 4.001 or relative.y < -0.001:
@@ -319,6 +436,8 @@ func _notification(what: int) -> void:
 		rotating = false
 
 func _unhandled_input(event: InputEvent) -> void:
+	if menu_active or ui_blocked:
+		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			rotating = event.pressed
@@ -334,7 +453,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		yaw -= event.relative.x * 0.008
 		pitch = clampf(pitch + event.relative.y * 0.008, 0.15, 1.4)
 		_update_camera()
-	if preview == null or settling or ended or not event is InputEventKey or not event.pressed:
+	if not can_manipulate() or not event is InputEventKey or not event.pressed:
 		return
 	match event.physical_keycode:
 		KEY_W: grid += _camera_grid_step(true)
@@ -343,13 +462,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_D: grid += _camera_grid_step(false)
 		KEY_R: grid.y += 1
 		KEY_F: grid.y = maxi(0, grid.y - 1)
-		KEY_Q: rotation_basis = Basis(Vector3.UP, PI / 2) * rotation_basis
-		KEY_E: rotation_basis = Basis(Vector3.UP, -PI / 2) * rotation_basis
-		KEY_Z: rotation_basis = Basis(Vector3.RIGHT, PI / 2) * rotation_basis
-		KEY_X: rotation_basis = Basis(Vector3.RIGHT, -PI / 2) * rotation_basis
-		KEY_C: rotation_basis = Basis(Vector3.BACK, PI / 2) * rotation_basis
-		KEY_V: rotation_basis = Basis(Vector3.BACK, -PI / 2) * rotation_basis
+		KEY_Q, KEY_E, KEY_Z, KEY_X, KEY_C, KEY_V:
+			if event.echo or rotation_input_mode != "keyboard": return
+			var axis: String = {KEY_Q: "turn", KEY_E: "turn", KEY_Z: "forward", KEY_X: "forward", KEY_C: "side", KEY_V: "side"}[event.physical_keycode]
+			rotate_preview(axis, 1 if event.physical_keycode in [KEY_Q, KEY_Z, KEY_C] else -1)
+			return
 		KEY_SPACE:
 			if not event.echo:
 				confirm_placement()
 	_update_preview()
+
+func animate_menu(delta: float) -> void:
+	if not menu_active: return
+	yaw += delta * 0.12
+	pitch = 0.40
+	focus = Vector3(2, 2.0, 2)
+	zoom_factor = 1.5
+	for tower in $Towers.get_children():
+		tower.get_node("PlayerLabel").hide()
+	_update_camera()

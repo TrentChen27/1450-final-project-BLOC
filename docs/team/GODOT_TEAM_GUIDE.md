@@ -35,16 +35,16 @@ Double-click a scene in FileSystem to open its source. Nodes instanced from anot
 ## First UI edit
 
 1. Open `scenes/ui/MainMenu.tscn` in the 2D workspace.
-2. Expand `Padding → Content`. Select `PromptLabel` and edit **Text** in the Inspector.
-3. Expand `ChoicesScroll → Options`. Select `Players2` and edit its button text or theme overrides.
+2. Expand `Content`. Select `PromptLabel` and edit **Text** in the Inspector.
+3. Expand `Content → Options`. Select `Players2` and edit its button text or theme overrides.
 4. Save, then run the full project with F5. The same saved menu and buttons appear in the running game.
 5. Keep the buttons' `player_count` metadata values at 2, 3 and 4; those values choose the game size.
 
-Use `HUD.tscn` for the sidebar and overall prompt placement. ActionPrompt and Results are separate saved scenes, hidden in HUD until needed. Open their source scenes to edit them visibly. The menu is visible initially and hidden after selection. DiscardDialog is also saved and hidden in HUD until opened.
+Use `HUD.tscn` for the top bar, bottom hands, view controls and overall prompt placement. ActionPrompt and Results are separate saved scenes, hidden in HUD until needed. Open their source scenes to edit them visibly. The menu is visible initially and hidden after selection. DiscardDialog is also saved and hidden in HUD until opened.
 
 Containers arrange their children. Change padding, separation, minimum size and sizing flags instead of manually dragging controls inside a container. The HUD uses `GameTheme.tres`. Some nodes have local font-size overrides; edit or remove those if you want them to inherit the theme. [Godot container reference](https://docs.godotengine.org/en/stable/tutorials/ui/gui_containers.html).
 
-The sidebar width is read by Main and passed to the board camera, including when resized. For a width change, adjust Sidebar's left offset in `HUD.tscn`; camera centering follows its actual width. Preserve the right-side anchoring for this layout.
+`HUD/Root/BoardArea` defines the usable camera area; camera centering follows its actual rectangle on resize. Edit its offsets when changing the UI layout. `RotationControls.tscn` contains three small circular-arrow Buttons projected from fixed board-space YZ, XY and XZ paths around the placement anchor. The starting arrangement is left, above and front. Orbiting changes their perspective; it never moves their world positions. Bloc rotation also leaves these paths unchanged. Only placement translation moves them. `rotation_controls.gd` exposes world-unit radius and the three offsets. `rotation_arrow.gd` draws, hit-tests and animates direction. The Board Inspector exposes `drop_yaw`, `drop_pitch` and `framing_padding`. `LandingPreview.tscn` is visual only; its ghost estimates first contact, not final balance. Both Place bloc and View towers allow orbit/zoom. View towers locks placement while inspecting another tower. OptionsMenu selects click or keyboard rotation. MainMenu, MenuPage (help/card library), OptionsMenu, and the decorative MenuTower are saved scenes.
 
 ## Towers and environment
 
@@ -109,6 +109,6 @@ A new decorative model should not silently introduce collision geometry or chang
 - F6 previews a standalone scene's layout; menu/game behavior is wired by Main, so use F5 for actual play.
 - Check two- and four-player setup, readable long text, camera orbit, placement, settlement and restart after UI/world changes.
 - Preserve GUI mouse filtering: decorative overlays should not block board input, while interactive panels should receive clicks.
-- Run `python3 tests/run_tests.py` for integration or gameplay changes. Eight suites cover rules, physics, UI, camera, full playthrough, saved-scene editing and presentation integration.
+- Run `python3 tests/run_tests.py` for integration or gameplay changes. Ten suites cover rules, physics, UI, camera, full playthrough, saved-scene editing and presentation integration.
 
 Use the in-game debug tools described in [README](../../README.md) to force cards, add blocs and reproduce edge cases. [Component Work Remaining](COMPONENT_WORK.md) records remaining work; [Current Design](PROJECT_STATUS.md) describes the systems and rules.

@@ -27,8 +27,10 @@ ambient_light_energy = 0.65
 size = Vector3(0.98, 0.98, 0.98)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lhr70"]
+albedo_color = Color(0.53, 0.58, 0.57, 1)
 albedo_texture = ExtResource("3_nxtc6")
 roughness_texture = ExtResource("5_q8u5g")
+normal_scale = 0.35
 normal_enabled = true
 normal_texture = ExtResource("4_jlsqs")
 
@@ -320,36 +322,6 @@ mesh = SubResource("PlaneMesh_1cefr")
 [node name="Root" parent="HUD" index="0" unique_id=1129880169]
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Results" parent="HUD/Root" index="4"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 800.0
-
-[node name="Padding" parent="HUD/Root/Results" index="0"]
-layout_mode = 2
-
-[node name="Content" parent="HUD/Root/Results/Padding" index="0"]
-layout_mode = 2
-
-[node name="Heading" parent="HUD/Root/Results/Padding/Content" index="0"]
-layout_mode = 2
-
-[node name="ResultText" parent="HUD/Root/Results/Padding/Content" index="1"]
-layout_mode = 2
-
-[node name="Restart" parent="HUD/Root/Results/Padding/Content" index="2"]
-layout_mode = 2
-
-[node name="Content" parent="HUD/Root/DiscardDialog/Scroll" index="0"]
-layout_mode = 2
-
-[node name="EmptyMessage" parent="HUD/Root/DiscardDialog/Scroll/Content" index="0"]
-layout_mode = 2
-
-[node name="Entries" parent="HUD/Root/DiscardDialog/Scroll/Content" index="1"]
-layout_mode = 2
 
 [node name="GameManager" type="Node" parent="." unique_id=1719487902]
 script = ExtResource("4")

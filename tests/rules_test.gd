@@ -150,7 +150,7 @@ func run_tests() -> void:
 	g.forced_card = 8
 	var turns: Array = []
 	u.handler = func(question, options):
-		if question.contains("Pass the controls"):
+		if options.any(func(option): return option.id is String and option.id == "begin"):
 			turns.append([g.active, g.extra_turn])
 			if turns.size() == 3:
 				g._defeated(1)

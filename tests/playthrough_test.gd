@@ -27,7 +27,7 @@ func play() -> void:
 				return
 			# Exercise legislation whenever legal; finish restructuring after one selection.
 			var index := 0
-			if question.contains("ONE on-turn") and buttons.size() > 1:
+			if question.contains("Use a card?") and buttons.size() > 1:
 				index = 1
 			elif question.contains("reaction /") or question.contains("AFTER BLOCK DRAW") or question.contains("END OF TURN"):
 				index = buttons.size() - 1

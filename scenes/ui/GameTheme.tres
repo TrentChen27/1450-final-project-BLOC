@@ -1,3 +1,54 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" load_steps=6 format=3]
+[sub_resource type="StyleBoxEmpty" id="Clear"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(1, 0.93, 0.76, 0.10)
+border_width_bottom = 1
+border_color = Color(0.94, 0.83, 0.60, 0.8)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
+border_color = Color(1, 0.87, 0.58, 1)
+[sub_resource type="StyleBoxFlat" id="Sheet"]
+bg_color = Color(0.035, 0.03, 0.025, 0.80)
+content_margin_left = 24.0
+content_margin_right = 24.0
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+[sub_resource type="StyleBoxFlat" id="Soft"]
+bg_color = Color(0.03, 0.025, 0.02, 0.38)
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
 [resource]
-default_font_size = 16
+default_font_size = 18
+Label/colors/font_color = Color(0.98, 0.95, 0.87, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 2
+PanelContainer/styles/panel = SubResource("Clear")
+Button/styles/normal = SubResource("Clear")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Hover")
+Button/styles/disabled = SubResource("Clear")
+Button/styles/focus = SubResource("Focus")
+Button/colors/font_color = Color(0.98, 0.95, 0.87, 1)
+Button/colors/font_hover_color = Color(1, 0.86, 0.56, 1)
+Button/colors/font_pressed_color = Color(1, 0.86, 0.56, 1)
+Button/colors/font_disabled_color = Color(0.76, 0.74, 0.67, 0.7)
+Button/colors/font_shadow_color = Color(0, 0, 0, 1)
+Button/constants/shadow_offset_y = 2
+Sheet/base_type = &"PanelContainer"
+Sheet/styles/panel = SubResource("Sheet")
+Soft/base_type = &"PanelContainer"
+Soft/styles/panel = SubResource("Soft")
+Primary/base_type = &"Button"
+Primary/styles/normal = SubResource("Hover")

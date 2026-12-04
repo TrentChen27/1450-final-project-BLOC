@@ -1,0 +1,54 @@
+[gd_scene format=3]
+[sub_resource type="BoxMesh" id="Cube"]
+size = Vector3(0.96, 0.96, 0.96)
+[sub_resource type="StandardMaterial3D" id="Warm"]
+albedo_color = Color(0.72, 0.51, 0.27, 1)
+roughness = 0.8
+[sub_resource type="StandardMaterial3D" id="Cool"]
+albedo_color = Color(0.32, 0.54, 0.50, 1)
+roughness = 0.8
+[node name="MenuTower" type="Node3D"]
+[node name="Cube0" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 0.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Cool")
+[node name="Cube1" type="MeshInstance3D" parent="."]
+position = Vector3(2.5, 0.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")
+[node name="Cube2" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 0.5, 2.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")
+[node name="Cube3" type="MeshInstance3D" parent="."]
+position = Vector3(2.5, 0.5, 2.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Cool")
+[node name="Cube4" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 1.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")
+[node name="Cube5" type="MeshInstance3D" parent="."]
+position = Vector3(2.5, 1.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")
+[node name="Cube6" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 2.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Cool")
+[node name="Cube7" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 2.5, 2.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")
+[node name="Cube8" type="MeshInstance3D" parent="."]
+position = Vector3(2.5, 3.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")
+[node name="Cube9" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 3.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Cool")
+[node name="Cube10" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 4.5, 1.5)
+mesh = SubResource("Cube")
+material_override = SubResource("Warm")

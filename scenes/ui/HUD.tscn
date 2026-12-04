@@ -1,238 +1,441 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/GameTheme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ActionPrompt.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Results.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DiscardDialog.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/RotationControls.tscn" id="7"]
 
-[ext_resource type="Script" path="res://scripts/hud.gd" id="1_atyv1"]
-[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="2_6ll6g"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MenuPage.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="9"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/ActionPrompt.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/ui/Results.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/ui/DiscardDialog.tscn" id="5"]
-[ext_resource type="Theme" path="res://scenes/ui/GameTheme.tres" id="6"]
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1")
 
-[node name="HUD" type="CanvasLayer" unique_id=1250143754]
-script = ExtResource("1_atyv1")
-
-[node name="Root" type="Control" parent="." unique_id=1129880169]
+[node name="Root" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme = ExtResource("6")
+theme = ExtResource("2")
 
-[node name="Status" type="Label" parent="Root" unique_id=1988829372]
-unique_name_in_owner = true
-layout_mode = 0
+[node name="MenuShade" type="ColorRect" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.012, 0.01, 0.42)
+mouse_filter = 2
+
+[node name="TopBar" type="PanelContainer" parent="Root"]
+anchor_right = 1.0
 offset_left = 20.0
-offset_top = 18.0
-offset_right = 870.0
-offset_bottom = 108.0
-theme_override_font_sizes/font_size = 20
-text = "BLOC
-A hot-seat tower-building rules prototype"
-autowrap_mode = 3
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 80.0
+grow_horizontal = 2
 
-[node name="Sidebar" type="PanelContainer" parent="Root" unique_id=719782346]
+[node name="Row" type="HBoxContainer" parent="Root/TopBar"]
+theme_override_constants/separation = 24
+
+[node name="Brand" type="VBoxContainer" parent="Root/TopBar/Row"]
+visible = false
+
+[node name="Title" type="Label" parent="Root/TopBar/Row/Brand"]
 unique_name_in_owner = true
-layout_mode = 0
+text = "BLOC"
+theme_override_font_sizes/font_size = 28
+mouse_filter = 2
+
+
+[node name="Tagline" type="Label" parent="Root/TopBar/Row/Brand"]
+text = ""
+theme_override_font_sizes/font_size = 10
+mouse_filter = 2
+modulate = Color(0.62, 0.78, 0.73, 1)
+
+[node name="Match" type="VBoxContainer" parent="Root/TopBar/Row"]
+size_flags_horizontal = 3
+
+[node name="Phase" type="Label" parent="Root/TopBar/Row/Match"]
+unique_name_in_owner = true
+text = "A game of balance"
+theme_override_font_sizes/font_size = 19
+mouse_filter = 2
+
+
+[node name="Scores" type="Label" parent="Root/TopBar/Row/Match"]
+unique_name_in_owner = true
+text = "Choose your players to begin"
+theme_override_font_sizes/font_size = 14
+mouse_filter = 2
+
+
+[node name="Tools" type="HBoxContainer" parent="Root/TopBar/Row"]
+theme_override_constants/separation = 8
+size_flags_vertical = 4
+
+[node name="Discard" type="Button" parent="Root/TopBar/Row/Tools"]
+unique_name_in_owner = true
+text = "Discard pile"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+
+
+[node name="LogToggle" type="Button" parent="Root/TopBar/Row/Tools"]
+unique_name_in_owner = true
+text = "Log"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+
+
+[node name="DebugToggle" type="Button" parent="Root/TopBar/Row/Tools"]
+unique_name_in_owner = true
+text = "Tools"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+
+
+[node name="Restart" type="Button" parent="Root/TopBar/Row/Tools"]
+unique_name_in_owner = true
+text = "Menu"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+
+
+[node name="Settings" type="Button" parent="Root/TopBar/Row/Tools"]
+unique_name_in_owner = true
+text = "Options"
+focus_mode = 0
+
+[node name="ModeBar" type="HBoxContainer" parent="Root"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 86.0
+offset_right = 360.0
+offset_bottom = 124.0
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="DropView" type="Button" parent="Root/ModeBar"]
+unique_name_in_owner = true
+text = "Place bloc"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+toggle_mode = true
+
+[node name="FreeLook" type="Button" parent="Root/ModeBar"]
+unique_name_in_owner = true
+text = "View towers"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+toggle_mode = true
+
+[node name="InspectLabel" type="Label" parent="Root/ModeBar"]
+text = "  INSPECT  "
+theme_override_font_sizes/font_size = 11
+mouse_filter = 2
+
+
+[node name="Tower1" type="Button" parent="Root/ModeBar"]
+unique_name_in_owner = true
+text = "P1"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+toggle_mode = true
+custom_minimum_size = Vector2(44, 38)
+
+[node name="Tower2" type="Button" parent="Root/ModeBar"]
+unique_name_in_owner = true
+text = "P2"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+toggle_mode = true
+custom_minimum_size = Vector2(44, 38)
+
+[node name="Tower3" type="Button" parent="Root/ModeBar"]
+unique_name_in_owner = true
+text = "P3"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+toggle_mode = true
+custom_minimum_size = Vector2(44, 38)
+
+[node name="Tower4" type="Button" parent="Root/ModeBar"]
+unique_name_in_owner = true
+text = "P4"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+toggle_mode = true
+custom_minimum_size = Vector2(44, 38)
+
+[node name="BoardArea" type="Control" parent="Root"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 132.0
+offset_right = -24.0
+offset_bottom = -200.0
+mouse_filter = 2
+
+[node name="PlacementBar" type="PanelContainer" parent="Root"]
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = 590.0
+offset_top = -80.0
+offset_bottom = -24.0
+
+[node name="Row" type="HBoxContainer" parent="Root/PlacementBar"]
+theme_override_constants/separation = 16
+
+[node name="Copy" type="VBoxContainer" parent="Root/PlacementBar/Row"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Status" type="Label" parent="Root/PlacementBar/Row/Copy"]
+unique_name_in_owner = true
+text = "Choose players to begin"
+theme_override_font_sizes/font_size = 17
+mouse_filter = 2
+
+
+[node name="PlacementHint" type="Label" parent="Root/PlacementBar/Row/Copy"]
+unique_name_in_owner = true
+text = "Your tower. Your decisions."
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+modulate = Color(0.67, 0.79, 0.77, 1)
+
+[node name="DropBloc" type="Button" parent="Root/PlacementBar/Row"]
+unique_name_in_owner = true
+text = "Drop"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(90, 44)
+theme_type_variation = &"Primary"
+
+[node name="CardsDock" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -470.0
+offset_top = -188.0
+offset_right = -20.0
+offset_bottom = -16.0
+
+[node name="Content" type="VBoxContainer" parent="Root/CardsDock"]
+theme_override_constants/separation = 6
+
+[node name="HandHeading" type="Label" parent="Root/CardsDock/Content"]
+text = "CARDS"
+theme_override_font_sizes/font_size = 10
+mouse_filter = 2
+
+
+[node name="Scroll" type="ScrollContainer" parent="Root/CardsDock/Content"]
+size_flags_vertical = 3
+vertical_scroll_mode = 1
+
+[node name="Hands" type="VBoxContainer" parent="Root/CardsDock/Content/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="LogDock" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -370.0
+offset_left = -396.0
+offset_right = -20.0
+offset_top = 132.0
+offset_bottom = -200.0
 
-[node name="SidebarScroll" type="ScrollContainer" parent="Root/Sidebar" unique_id=989023294]
-layout_mode = 2
-horizontal_scroll_mode = 0
+theme_type_variation = &"Sheet"
 
-[node name="SidebarMargin" type="MarginContainer" parent="Root/Sidebar/SidebarScroll" unique_id=1044873172]
-layout_mode = 2
+[node name="Content" type="VBoxContainer" parent="Root/LogDock"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="HBoxContainer" parent="Root/LogDock/Content"]
+
+
+[node name="Title" type="Label" parent="Root/LogDock/Content/Heading"]
+text = "EVENT LOG"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
 
-[node name="Column" type="VBoxContainer" parent="Root/Sidebar/SidebarScroll/SidebarMargin" unique_id=507635148]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=1315767410]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "BLOC / RULES LAB"
-autowrap_mode = 3
-
-[node name="Scores" type="Label" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=474098832]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Production / P1
-Supply 30 · Deck 11 · Discard 0
-P1   0 points / 0 fallen
-P2   0 points / 0 fallen"
-autowrap_mode = 3
-
-[node name="Toolbar" type="HBoxContainer" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=1847916058]
-layout_mode = 2
-
-[node name="Discard" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/Toolbar" unique_id=1019292402]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
+[node name="Close" type="Button" parent="Root/LogDock/Content/Heading"]
+text = "Close"
 focus_mode = 0
-text = "Discard pile"
+custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
 
-[node name="Restart" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/Toolbar" unique_id=958738]
+[node name="EventLog" type="RichTextLabel" parent="Root/LogDock/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
-text = "Restart"
-
-[node name="HandsHeading" type="Label" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=1801187243]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "ALL HANDS / hover for full effects"
-autowrap_mode = 3
-
-[node name="HandsScroll" type="ScrollContainer" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=586592423]
-custom_minimum_size = Vector2(0, 150)
-layout_mode = 2
 size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 160)
+scroll_following = true
+theme_override_font_sizes/normal_font_size = 13
 
-[node name="Hands" type="VBoxContainer" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/HandsScroll" unique_id=89053663]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="DebugToggle" type="CheckButton" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=223952540]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "Playtest / debug controls"
-
-[node name="DebugPanel" type="VBoxContainer" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=842451441]
+[node name="DebugDock" type="PanelContainer" parent="Root"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -396.0
+offset_right = -20.0
+offset_top = 132.0
+offset_bottom = -200.0
 
-[node name="CardPicker" type="OptionButton" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=798337917]
+theme_type_variation = &"Sheet"
+
+[node name="Content" type="VBoxContainer" parent="Root/DebugDock"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="HBoxContainer" parent="Root/DebugDock/Content"]
+
+
+[node name="Title" type="Label" parent="Root/DebugDock/Content/Heading"]
+text = "PLAYTEST TOOLS"
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Close" type="Button" parent="Root/DebugDock/Content/Heading"]
+text = "Close"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 28)
+
+[node name="Scroll" type="ScrollContainer" parent="Root/DebugDock/Content"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DebugPanel" type="VBoxContainer" parent="Root/DebugDock/Content/Scroll"]
 unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
-[node name="DebugSettings" type="HBoxContainer" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1433611070]
-layout_mode = 2
-
-[node name="PlayerPicker" type="OptionButton" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel/DebugSettings" unique_id=1166094157]
+[node name="CardPicker" type="OptionButton" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 unique_name_in_owner = true
-layout_mode = 2
+focus_mode = 0
 
-[node name="PointsPicker" type="SpinBox" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel/DebugSettings" unique_id=1444543996]
+[node name="Settings" type="HBoxContainer" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
+
+
+[node name="PlayerPicker" type="OptionButton" parent="Root/DebugDock/Content/Scroll/DebugPanel/Settings"]
 unique_name_in_owner = true
-layout_mode = 2
+focus_mode = 0
+
+[node name="PointsPicker" type="SpinBox" parent="Root/DebugDock/Content/Scroll/DebugPanel/Settings"]
+unique_name_in_owner = true
 min_value = 1.0
 max_value = 5.0
 value = 3.0
 
-[node name="ForceCard" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1145539676]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="ForceCard" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Force next card"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "force"
 
-[node name="GiveCard" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1524206739]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="GiveCard" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Give card to player"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "give"
 
-[node name="PlaceSupply" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=22154214]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="PlaceSupply" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Place supply bloc"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "spawn"
 
-[node name="AddTest" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=853178028]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="AddTest" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Add test bloc"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "add"
 
-[node name="RemoveBloc" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=2145791711]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="RemoveBloc" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Remove tower bloc"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "remove"
 
-[node name="EmptySupply" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1768904686]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="EmptySupply" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Empty supply"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "empty"
 
-[node name="NextPlayer" type="Button" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=841660490]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-focus_mode = 0
+[node name="NextPlayer" type="Button" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 text = "Next player"
+focus_mode = 0
+custom_minimum_size = Vector2(0, 38)
 metadata/action = "next"
 
-[node name="DebugHelp" type="Label" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1253089683]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "Mutations available at turn checkpoints only."
+[node name="Help" type="Label" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
+text = "Available at the Begin turn checkpoint."
+theme_override_font_sizes/font_size = 12
+mouse_filter = 2
 autowrap_mode = 3
 
-[node name="PauseAfter" type="CheckButton" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1706992834]
+[node name="PauseAfter" type="CheckButton" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 unique_name_in_owner = true
-layout_mode = 2
+text = "Pause after each action"
 focus_mode = 0
-text = "Pause after each physical action"
 
-[node name="SlowPhysics" type="CheckButton" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column/DebugPanel" unique_id=1893242053]
+[node name="SlowPhysics" type="CheckButton" parent="Root/DebugDock/Content/Scroll/DebugPanel"]
 unique_name_in_owner = true
-layout_mode = 2
+text = "Slow physics"
 focus_mode = 0
-text = "Slow physics (0.35×)"
 
-[node name="LogHeading" type="Label" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=531160015]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "EVENT LOG"
-autowrap_mode = 3
-
-[node name="EventLog" type="RichTextLabel" parent="Root/Sidebar/SidebarScroll/SidebarMargin/Column" unique_id=1163433888]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 145)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 14
-text = "Game events appear here."
-scroll_following = true
-
-[node name="ActionPrompt" parent="Root" instance=ExtResource("3")]
+[node name="RotationControls" parent="Root" instance=ExtResource("7")]
 visible = false
 
-[node name="MainMenu" type="PanelContainer" parent="Root" unique_id=1114708061 instance=ExtResource("2_6ll6g")]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 24.0
-offset_top = 140.0
-offset_right = 824.0
-offset_bottom = 140.0
+[node name="MainMenu" parent="Root" instance=ExtResource("3")]
+visible = true
 
-[node name="Results" parent="Root" instance=ExtResource("4")]
+[node name="ActionPrompt" parent="Root" instance=ExtResource("4")]
 visible = false
-[node name="DiscardDialog" parent="Root" instance=ExtResource("5")]
+
+[node name="Results" parent="Root" instance=ExtResource("5")]
 visible = false
+
+[node name="DiscardDialog" parent="Root" instance=ExtResource("6")]
+visible = false
+
+[node name="ScreenBlocker" type="Control" parent="Root"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="MenuPage" parent="Root" instance=ExtResource("8")]
+visible = false
+[node name="OptionsMenu" parent="Root" instance=ExtResource("9")]
+visible = false
+
 [editable path="Root/MainMenu"]
+
 [editable path="Root/ActionPrompt"]
+
 [editable path="Root/Results"]
+
 [editable path="Root/DiscardDialog"]
+
+[editable path="Root/RotationControls"]
