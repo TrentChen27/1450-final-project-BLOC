@@ -25,29 +25,24 @@ func run_tests() -> void:
 	scene.hud.options.get_child(0).pressed.emit()
 	await frames()
 	check(scene.board.preview != null and not scene.hud.modal.visible, "Placement opens and prompt hides")
-	var controls = scene.hud.get_node("Root/RotationControls")
 	var initial_basis: Basis = scene.board.rotation_basis
-	for pair in [["XZ", KEY_Q], ["YZ", KEY_Z], ["XY", KEY_C]]:
-		controls.get_node("%" + pair[0]).pressed.emit()
-		var clicked_basis: Basis = scene.board.rotation_basis
-		scene.board.reset_rotation()
+	for pair in [[KEY_Q, KEY_E], [KEY_Z, KEY_X], [KEY_C, KEY_V]]:
 		var rotation_key := InputEventKey.new()
 		rotation_key.pressed = true
-		rotation_key.physical_keycode = pair[1]
-		scene.hud._set_rotation_mode(1)
+		rotation_key.physical_keycode = pair[0]
 		scene.board._unhandled_input(rotation_key)
-		scene.hud._set_rotation_mode(0)
-		check(scene.board.rotation_basis.is_equal_approx(clicked_basis), "Rotation button matches keyboard " + pair[0])
-		scene.board.reset_rotation()
+		check(not scene.board.rotation_basis.is_equal_approx(initial_basis), "Original rotation key works by default")
+		rotation_key.physical_keycode = pair[1]
+		scene.board._unhandled_input(rotation_key)
+		check(scene.board.rotation_basis.is_equal_approx(initial_basis), "Opposite rotation key restores orientation")
 	var held_grid: Vector3i = scene.board.grid
 	scene.hud.get_node("%FreeLook").pressed.emit()
 	scene.hud.tower_buttons[(scene.board.preview_owner + 1) % 2].pressed.emit()
 	await frames()
-	check(scene.hud.get_node("%DropBloc").disabled and not controls.visible, "Inspection disables placement UI")
+	check(scene.hud.get_node("%DropBloc").disabled, "Inspection disables placement UI")
 	scene.hud.get_node("%DropView").pressed.emit()
 	await frames()
 	check(scene.board.inspected_owner == scene.board.preview_owner and scene.board.grid == held_grid and scene.board.rotation_basis.is_equal_approx(initial_basis), "Return button restores destination and preserves placement")
-	check(controls.visible and controls.get_children().all(func(arrow): return scene.board.view_rect.encloses(arrow.get_global_rect())), "Rotation arrows fit inside stage")
 	check(scene.board.camera.unproject_position(scene.board.focus).distance_to(scene.board.view_rect.get_center()) < 2.0, "HUD stage centers camera")
 	scene.board.grid = Vector3i.ZERO
 	scene.board._update_preview()

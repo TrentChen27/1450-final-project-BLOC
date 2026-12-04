@@ -27,9 +27,9 @@ At the start of a turn, click **Begin turn**. Resolve any legislation prompts, p
 | Left mouse drag | Orbit during placement or tower inspection |
 | Mouse wheel over the board | Zoom |
 
-The title menu has **Start**, **How to play**, **Legislation cards**, **Options**, and **Exit**. Start opens player selection. A decorative tower rotates behind the menu and never enters gameplay.
+The title menu has **Start**, **How to play**, **Legislation cards**, and **Exit**. Start opens player selection. A decorative tower rotates behind the menu and never enters gameplay.
 
-**Green** means a valid placement; **red** means outside the footprint, overlapping, or too low for Collapse. **Place bloc** centers the destination tower and allows drag-to-orbit and wheel zoom. Click one of the three circular arrows attached to the bloc: YZ (left) rotates around X, XY (above) around Z, and XZ (front/below) around Y. Each click rotates 90° in the animated direction. The arrows have fixed 3D anchors around the placement point: rotating the bloc or camera never moves those anchors. Camera orbit only changes their perspective; moving the placement translates them. There is no axis selector. In **Options → Rotate blocs with**, select **Clickable arrows** or **Keyboard**. Keyboard mode hides the arrows and enables Q/E, Z/X and C/V. The choice lasts for the running application, including returning to the menu.
+**Green** means a valid placement; **red** means outside the footprint, overlapping, or too low for Collapse. **Place bloc** centers the destination tower and allows drag-to-orbit and wheel zoom. Use the original keyboard controls: **Q/E** to turn, **Z/X** to tilt forward/back, and **C/V** to tilt left/right. Each press rotates 90°. Rotation arrows and the rotation-mode Options menu have been removed.
 
 The mint ghost estimates **first contact**, not tipping, sliding or final balance. Click **Drop** or press **Space** to release. WASD follows the current camera and R/F changes height.
 

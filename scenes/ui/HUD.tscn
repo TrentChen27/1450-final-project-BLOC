@@ -5,10 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ActionPrompt.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Results.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DiscardDialog.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://scenes/ui/RotationControls.tscn" id="7"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/MenuPage.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="9"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
@@ -105,11 +103,6 @@ text = "Menu"
 focus_mode = 0
 custom_minimum_size = Vector2(0, 38)
 
-
-[node name="Settings" type="Button" parent="Root/TopBar/Row/Tools"]
-unique_name_in_owner = true
-text = "Options"
-focus_mode = 0
 
 [node name="ModeBar" type="HBoxContainer" parent="Root"]
 unique_name_in_owner = true
@@ -404,9 +397,6 @@ unique_name_in_owner = true
 text = "Slow physics"
 focus_mode = 0
 
-[node name="RotationControls" parent="Root" instance=ExtResource("7")]
-visible = false
-
 [node name="MainMenu" parent="Root" instance=ExtResource("3")]
 visible = true
 
@@ -427,9 +417,6 @@ mouse_filter = 0
 
 [node name="MenuPage" parent="Root" instance=ExtResource("8")]
 visible = false
-[node name="OptionsMenu" parent="Root" instance=ExtResource("9")]
-visible = false
-
 [editable path="Root/MainMenu"]
 
 [editable path="Root/ActionPrompt"]
@@ -437,5 +424,3 @@ visible = false
 [editable path="Root/Results"]
 
 [editable path="Root/DiscardDialog"]
-
-[editable path="Root/RotationControls"]

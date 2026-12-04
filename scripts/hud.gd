@@ -21,8 +21,6 @@ var points_picker: SpinBox
 var pause_after: CheckButton
 var logs: Array[String] = []
 var placement_instruction := ""
-static var rotation_choice := 0
-var board_ref
 var tower_buttons: Array[Button] = []
 
 const ChoiceScene = preload("res://scenes/ui/ChoiceButton.tscn")
@@ -79,12 +77,8 @@ func _ready() -> void:
 	$Root/MainMenu.get_node("%Back").pressed.connect(_menu_home)
 	$Root/MainMenu.get_node("%HowToPlay").pressed.connect(_show_help)
 	$Root/MainMenu.get_node("%Legislation").pressed.connect(_show_legislation)
-	$Root/MainMenu.get_node("%Settings").pressed.connect(_show_options)
 	$Root/MainMenu.get_node("%Exit").pressed.connect(func(): get_tree().quit())
-	%Settings.pressed.connect(_show_options)
 	$Root/MenuPage.get_node("%Back").pressed.connect(_close_page)
-	$Root/OptionsMenu.get_node("%Close").pressed.connect(_close_options)
-	$Root/OptionsMenu.get_node("%RotationMode").item_selected.connect(_set_rotation_mode)
 	log_text.text = ""
 	scores.text = ""
 
@@ -129,7 +123,7 @@ func ask(question: String, choices: Array):
 	return answer
 
 func choose(value) -> void:
-	if value != null and ($Root/OptionsMenu.visible or $Root/MenuPage.visible):
+	if value != null and $Root/MenuPage.visible:
 		return
 	if not pending:
 		return
@@ -224,14 +218,10 @@ func show_result(text: String) -> void:
 	%LogDock.hide()
 	results.show()
 	%ModeBar.hide()
-	$Root/RotationControls.hide()
 	%DropBloc.disabled = true
 	results.get_node("%Restart").grab_focus()
 
 func connect_board(board) -> void:
-	board_ref = board
-	$Root/OptionsMenu.get_node("%RotationMode").select(rotation_choice)
-	_set_rotation_mode(rotation_choice)
 	%DropView.pressed.connect(func(): board.set_camera_mode("drop"))
 	%FreeLook.pressed.connect(func(): board.set_camera_mode("free"))
 	%DropBloc.pressed.connect(board.confirm_placement)
@@ -239,11 +229,10 @@ func connect_board(board) -> void:
 		var button: Button = get_node("%%Tower%d" % (i + 1))
 		tower_buttons.append(button)
 		button.pressed.connect(board.inspect_tower.bind(i))
-	$Root/RotationControls.connect_board(board)
 
 
 func sync_board(board) -> void:
-	board.ui_blocked = $Root/OptionsMenu.visible or $Root/MenuPage.visible or $Root/DiscardDialog.visible
+	board.ui_blocked = $Root/MenuPage.visible or $Root/DiscardDialog.visible
 	var stage: Rect2 = %BoardArea.get_global_rect()
 	if game == null:
 		stage = root.get_global_rect()
@@ -263,14 +252,9 @@ func sync_board(board) -> void:
 	$Root/PlacementBar.visible = not pending and not game.over
 	%DropBloc.visible = board.preview != null
 	%DropBloc.disabled = not placing or not board.valid_preview
-	var controls = $Root/RotationControls
-	controls.visible = placing and board.rotation_input_mode == "click" and not %LogDock.visible and not %DebugDock.visible and not pending
-	if controls.visible:
-		controls.update_for(board, stage)
 	if game.over:
 		status.text = "Game complete"
 		%PlacementHint.text = "Start a new game to play again."
-		controls.hide()
 	elif free_view:
 		status.text = "Inspecting P%d's tower" % (board.inspected_owner + 1)
 		%PlacementHint.text = "Drag to orbit · Scroll to zoom · Place bloc to return"
@@ -279,7 +263,7 @@ func sync_board(board) -> void:
 		%PlacementHint.text = "Placement is locked until the pieces stop moving."
 	elif placing:
 		status.text = placement_instruction
-		%PlacementHint.text = "WASD move · R/F height · Drag to orbit" + (" · Q/E Z/X C/V rotate" if board.rotation_input_mode == "keyboard" else "")
+		%PlacementHint.text = "WASD move · R/F height · Q/E Z/X C/V rotate · Drag to orbit"
 	else:
 		status.text = "P%d · Follow the prompt to continue" % (game.active + 1)
 		%PlacementHint.text = "You can inspect any tower in Free look."
@@ -290,7 +274,7 @@ func _menu_home() -> void:
 	$Root/MainMenu.get_node("%Back").hide()
 
 func _show_help() -> void:
-	_open_page("How to play", "[b]Build your tower. Keep it standing.[/b]\n\nShare the controls and take turns. Select Begin turn, draw a legislation card, then choose whether to use a legal card or continue.\n\n[b]Place a bloc[/b]\nWASD moves across the mat. R raises and F lowers the bloc. Drag the background to orbit; scroll to zoom. Click the curved arrows around the bloc to rotate it. Options lets you choose keyboard rotation instead.\n\nThe ghost shows the first contact below the bloc. It cannot predict whether the bloc will tip or slide. Red means the placement is invalid. Click Drop or press Space to release, then wait for the tower to settle.\n\n[b]Cards and other towers[/b]\nRead held cards by hovering them. Available card actions appear beside your turn prompt. View towers lets you inspect other players without moving your held bloc. Place bloc returns to your placement.\n\n[b]Winning[/b]\nKeep blocs on your tower to score their values. Four or more blocs falling from one tower during a single action ends the game. If the supply runs out, Collapse begins: select a bloc from your tower and place it so part rises above that bloc’s previous top. Among the other players, highest score wins; ties use fewer fallen blocs, then greater tower height.")
+	_open_page("How to play", "[b]Build your tower. Keep it standing.[/b]\n\nShare the controls and take turns. Select Begin turn, draw a legislation card, then choose whether to use a legal card or continue.\n\n[b]Place a bloc[/b]\nWASD moves across the mat. R raises and F lowers the bloc. Drag the background to orbit; scroll to zoom. Rotate with Q/E (turn), Z/X (tilt forward/back), and C/V (tilt left/right).\n\nThe ghost shows the first contact below the bloc. It cannot predict whether the bloc will tip or slide. Red means the placement is invalid. Click Drop or press Space to release, then wait for the tower to settle.\n\n[b]Cards and other towers[/b]\nRead held cards by hovering them. Available card actions appear beside your turn prompt. View towers lets you inspect other players without moving your held bloc. Place bloc returns to your placement.\n\n[b]Winning[/b]\nKeep blocs on your tower to score their values. Four or more blocs falling from one tower during a single action ends the game. If the supply runs out, Collapse begins: select a bloc from your tower and place it so part rises above that bloc’s previous top. Among the other players, highest score wins; ties use fewer fallen blocs, then greater tower height.")
 
 func _show_legislation() -> void:
 	var lines := PackedStringArray()
@@ -312,24 +296,3 @@ func _close_page() -> void:
 	$Root/MenuPage.hide()
 	$Root/ScreenBlocker.hide()
 	if game == null: $Root/MainMenu.show()
-
-func _show_options() -> void:
-	if game == null: $Root/MainMenu.hide()
-	$Root/ScreenBlocker.show()
-	$Root/OptionsMenu.show()
-	$Root/OptionsMenu.get_node("%RotationMode").grab_focus()
-	if board_ref != null:
-		board_ref.rotating = false
-		board_ref.ui_blocked = true
-
-func _close_options() -> void:
-	$Root/OptionsMenu.hide()
-	$Root/OptionsMenu.get_node("%RotationMode").release_focus()
-	$Root/ScreenBlocker.hide()
-	if board_ref != null: board_ref.ui_blocked = false
-	if game == null: $Root/MainMenu.show()
-
-func _set_rotation_mode(index: int) -> void:
-	rotation_choice = index
-	board_ref.rotation_input_mode = "click" if index == 0 else "keyboard"
-	$Root/OptionsMenu.get_node("%Hint").text = "Click the curved arrows around the held bloc." if index == 0 else "Q / E · Turn\nZ / X · Tilt forward or back\nC / V · Tilt left or right"

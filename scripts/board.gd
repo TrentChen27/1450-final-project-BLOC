@@ -18,7 +18,6 @@ const TowerScene = preload("res://scenes/board/Tower.tscn")
 @export var framing_padding := 1.18
 var view_rect := Rect2()
 var camera_mode := "drop"
-var rotation_input_mode := "click"
 var ui_blocked := false
 var menu_active := true
 var inspected_owner := 0
@@ -463,7 +462,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_R: grid.y += 1
 		KEY_F: grid.y = maxi(0, grid.y - 1)
 		KEY_Q, KEY_E, KEY_Z, KEY_X, KEY_C, KEY_V:
-			if event.echo or rotation_input_mode != "keyboard": return
+			if event.echo: return
 			var axis: String = {KEY_Q: "turn", KEY_E: "turn", KEY_Z: "forward", KEY_X: "forward", KEY_C: "side", KEY_V: "side"}[event.physical_keycode]
 			rotate_preview(axis, 1 if event.physical_keycode in [KEY_Q, KEY_Z, KEY_C] else -1)
 			return

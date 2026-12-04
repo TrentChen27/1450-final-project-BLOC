@@ -37,12 +37,6 @@ text = "Legislation cards"
 custom_minimum_size = Vector2(0, 46)
 theme_override_font_sizes/font_size = 23
 focus_mode = 0
-[node name="Settings" type="Button" parent="Content/Home"]
-unique_name_in_owner = true
-text = "Options"
-custom_minimum_size = Vector2(0, 46)
-theme_override_font_sizes/font_size = 23
-focus_mode = 0
 [node name="Exit" type="Button" parent="Content/Home"]
 unique_name_in_owner = true
 text = "Exit"
